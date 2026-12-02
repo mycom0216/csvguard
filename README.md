@@ -35,7 +35,7 @@ CV001 컬럼 누락 · CV002 스키마에 없는 컬럼 · CV003 행 길이 불�
 src/csvguard/   schema · validator · mask · report · cli
 samples/        가짜 CSV 3개 + 스키마 3개 (make_samples.py로 재생성)
 tests/          unittest 34개
-docs/           요구사항 분석서·명세서, 개발일정표, 포트폴리오, 순서도
+docs/           요구사항 분석서·명세서, 개발일정표, 포트폴리오, 순서도, 데이터 정의서
 ```
 
 ## 현재 상태 (샘플 기준)
