@@ -1,0 +1,9 @@
+{
+  "columns": [
+    {"name": "member_id", "type": "int", "unique": true, "min": 1},
+    {"name": "nickname", "type": "string", "min_length": 1, "max_length": 12},
+    {"name": "grade", "type": "enum", "values": ["A", "B", "C"]},
+    {"name": "points", "type": "int", "min": 0},
+    {"name": "joined", "type": "date"}
+  ]
+}

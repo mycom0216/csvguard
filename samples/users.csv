@@ -1,0 +1,7 @@
+id,name,email,phone,status,joined
+1,김민준,minjun.kim@example.com,010-0000-0001,active,2026-01-10
+2,이서연,seoyeon.lee@example.com,010-0000-0002,active,2026-02-14
+3,박도윤,doyun.park@example.com,,dormant,2026-03-03
+4,최하은,haeun.choi@example.com,010-0000-0004,closed,2026-04-21
+5,정지후,jihu.jung@example.com,010-0000-0005,active,2026-05-30
+6,강서윤,seoyun.kang@example.com,,active,2026-06-18

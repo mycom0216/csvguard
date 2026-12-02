@@ -1,0 +1,10 @@
+{
+  "columns": [
+    {"name": "id", "type": "int", "unique": true, "min": 1},
+    {"name": "name", "type": "string", "min_length": 1, "max_length": 20},
+    {"name": "email", "type": "string", "pii": true, "pattern": "[^@\\s]+@[^@\\s]+\\.[a-z]{2,}"},
+    {"name": "phone", "type": "string", "pii": true, "nullable": true, "pattern": "01\\d-\\d{3,4}-\\d{4}"},
+    {"name": "status", "type": "enum", "values": ["active", "dormant", "closed"]},
+    {"name": "joined", "type": "date", "max": "2026-12-31"}
+  ]
+}

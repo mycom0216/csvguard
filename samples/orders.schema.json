@@ -1,0 +1,11 @@
+{
+  "columns": [
+    {"name": "order_id", "type": "int", "unique": true, "min": 1},
+    {"name": "customer_id", "type": "int", "min": 1},
+    {"name": "amount", "type": "float", "min": 0, "max": 10000000},
+    {"name": "status", "type": "enum", "values": ["paid", "cancelled", "pending"]},
+    {"name": "ordered_at", "type": "date"},
+    {"name": "coupon", "type": "string", "nullable": true, "pattern": "[A-Z]{4}-\\d{4}"}
+  ],
+  "unique_together": [["customer_id", "ordered_at"]]
+}
