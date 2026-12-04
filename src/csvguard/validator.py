@@ -39,6 +39,15 @@ def _check_cell(col: Column, v: str):
     return None, "", parsed
 
 
+def _csv_records(text: str):
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    try:
+        for row in reader:
+            yield reader.line_num, row
+    except csv.Error as err:
+        raise ValueError(f"CSV 형식 오류(물리 행 {reader.line_num}): {err}") from err
+
+
 def validate_file(path: str | Path, schema: Schema) -> Report:
     raw = Path(path).read_bytes()
     if not raw.strip():
@@ -53,27 +62,28 @@ def validate_file(path: str | Path, schema: Schema) -> Report:
         text = text[1:]
         add("CV010", 1, None, "UTF-8 BOM이 있습니다(첫 컬럼명이 오염될 수 있음)", severity="LOW")
 
-    reader = csv.reader(io.StringIO(text, newline=""))
+    records = _csv_records(text)
     try:
-        header = [h.strip() for h in next(reader)]
+        header_line, header = next(records)
+        header = [h.strip() for h in header]
     except StopIteration:
         raise ValueError("헤더가 없습니다") from None
     if any("�" in h for h in header):
-        add("CV010", 1, None, "헤더에 깨진 문자(U+FFFD)가 포함됨 - 인코딩 확인")
+        add("CV010", header_line, None, "헤더에 깨진 문자(U+FFFD)가 포함됨 - 인코딩 확인")
 
     pos: dict[str, int] = {}
     for i, name in enumerate(header):
         if name in pos:
-            add("CV012", 1, name, f"헤더 컬럼명 '{name}'이(가) 중복됨")
+            add("CV012", header_line, name, f"헤더 컬럼명 '{name}'이(가) 중복됨")
         else:
             pos[name] = i
     by_name = {c.name: c for c in schema.columns}
     for c in schema.columns:
         if c.name not in pos:
-            add("CV001", 1, c.name, f"스키마 컬럼 '{c.name}'이(가) CSV 헤더에 없음")
+            add("CV001", header_line, c.name, f"스키마 컬럼 '{c.name}'이(가) CSV 헤더에 없음")
     for name in pos:
         if name not in by_name:
-            add("CV002", 1, name, f"스키마에 없는 컬럼 '{name}'")
+            add("CV002", header_line, name, f"스키마에 없는 컬럼 '{name}'")
 
     present = [c for c in schema.columns if c.name in pos]
     seen_unique: dict[str, dict] = {c.name: {} for c in present if c.unique}
@@ -82,8 +92,7 @@ def validate_file(path: str | Path, schema: Schema) -> Report:
     pii_hits: dict[str, list] = {}
     rows = 0
 
-    for row in reader:
-        line = reader.line_num
+    for line, row in records:
         if not row:
             continue
         rows += 1

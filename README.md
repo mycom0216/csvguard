@@ -20,7 +20,7 @@ python -I -m unittest discover -s tests
 | `--fail-on low\|medium\|high` | 이 심각도 이상이 있으면 종료 코드 1 |
 | `--max-errors N` | 표시할 이슈 수 (기본 100, 총계는 유지) |
 
-종료 코드: 0 통과 / 1 `--fail-on` 기준 이상 이슈 / 2 파일·스키마 오류
+종료 코드: 0 통과 / 1 `--fail-on` 기준 이상 이슈 / 2 파일·스키마 오류(닫히지 않은 CSV 인용부호 등 포함)
 
 ## 규칙
 CV001 컬럼 누락 · CV002 스키마에 없는 컬럼 · CV003 행 길이 불일치 · CV004 타입 오류 · CV005 빈 값 금지 위반 · CV006 범위/길이 · CV007 정규식 · CV008 enum · CV009 중복 키 · CV010 인코딩(BOM LOW, 깨진 문자 HIGH) · CV011 pii 표시 없는 개인정보 의심 값 · CV012 헤더 중복

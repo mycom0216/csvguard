@@ -84,6 +84,24 @@ class TestRules(unittest.TestCase):
         self.assertEqual(r.issues, [])
         self.assertEqual(r.rows, 2)
 
+    def test_malformed_quote_is_an_input_error(self):
+        csv_path = self.t.dir / "malformed.csv"
+        schema_path = self.t.dir / "schema.json"
+        schema_path.write_text('{"columns":[{"name":"name"}]}', encoding="utf-8")
+        for malformed in ('name\n"unterminated\n', '"unterminated\n'):
+            with self.subTest(csv=malformed):
+                csv_path.write_text(malformed, encoding="utf-8")
+                code, out, err = run_cli("validate", str(csv_path), "--schema", str(schema_path),
+                                         "--format", "json", "--fail-on", "high")
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn("CSV 형식 오류", err)
+
+    def test_valid_multiline_quoted_value_still_parses(self):
+        report = self.t.check('name\n"two\nlines"\n', [{"name": "name"}])
+        self.assertEqual(report.rows, 1)
+        self.assertEqual(report.issues, [])
+
     def test_missing_and_extra_column(self):
         r = self.t.check("id,zzz\n1,x\n", [{"name": "id", "type": "int"}, {"name": "name"}])
         self.assertEqual(sorted(rules(r)), [("CV001", 1), ("CV002", 1)])
