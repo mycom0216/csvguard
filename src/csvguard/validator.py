@@ -40,6 +40,7 @@ def _check_cell(col: Column, v: str):
 
 
 def _csv_records(text: str):
+    # CSV의 따옴표 안에는 쉼표와 개행도 들어갈 수 있다. 문자열을 쉼표로 바로 잘라서는 안 되며, reader.line_num은 개행을 포함한 레코드의 마지막 물리 줄 번호를 반환한다.
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     try:
         for row in reader:
@@ -85,6 +86,7 @@ def validate_file(path: str | Path, schema: Schema) -> Report:
         if name not in by_name:
             add("CV002", header_line, name, f"스키마에 없는 컬럼 '{name}'")
 
+    # 헤더에 실제로 있는 컬럼만 값 검증 대상으로 삼는다. 누락 컬럼 문제는 앞에서 한 번 기록했으므로 각 데이터 행에서 같은 문제를 반복하지 않는다.
     present = [c for c in schema.columns if c.name in pos]
     seen_unique: dict[str, dict] = {c.name: {} for c in present if c.unique}
     together = [g for g in schema.unique_together if all(n in pos for n in g)]
@@ -104,6 +106,7 @@ def validate_file(path: str | Path, schema: Schema) -> Report:
 
         for c in present:
             v = row[pos[c.name]].strip()
+            # 원본은 검증에 사용하고, 이슈에 출력하는 별도 값은 먼저 마스킹한다. 검사 코드에서 값 자체를 예외나 보고서에 넣기 전에도 이 구분을 유지해야 한다.
             mv = mask_value(v, c.pii)
             if v == "":
                 if not c.nullable:
@@ -127,6 +130,7 @@ def validate_file(path: str | Path, schema: Schema) -> Report:
                     add("CV009", line, c.name, f"중복 값 '{mv}' (처음 {first}줄)", mv)
 
         for g, seen in zip(together, seen_together):
+            # 복합키는 문자열을 이어 붙이는 대신 위치가 보존되는 튜플로 비교한다. 구성 값 중 하나라도 비어 있으면 중복 비교에 넣지 않는다.
             key = tuple(row[pos[n]].strip() for n in g)
             if all(key):
                 first = seen.setdefault(key, line)

@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     render = render_json if args.format == "json" else render_md
     print(render(report, args.max_errors))
+    # 검증 리포트 출력과 파이프라인 반환 코드를 분리한다. 지정한 심각도 이상의 이슈가 있을 때만 검사 실패로 종료한다.
     if args.fail_on and report.max_severity() >= SEV_ORDER[args.fail_on.upper()]:
         return 1
     return 0

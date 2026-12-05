@@ -41,6 +41,7 @@ class Report:
     def max_severity(self) -> int:
         return max((SEV_ORDER[i.severity] for i in self.issues), default=0)
 
+    # 보고서 표시용 이슈 개수는 제한할 수 있지만 전체 건수와 유형별 통계까지 잘라서는 안 된다. 상세 목록과 전체 집계를 별도로 만들어 이를 구분한다.
     def to_dict(self, max_errors: int | None = None) -> dict:
         shown = self.issues if max_errors is None else self.issues[:max_errors]
         return {

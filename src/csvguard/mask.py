@@ -26,6 +26,7 @@ def is_phone(v: str) -> bool:
     return PHONE.fullmatch(v) is not None
 
 
+# 컬럼이 pii로 선언되면 패턴에 맞지 않는 값도 그대로 출력하지 않는다. 그 외 컬럼에서도 이메일·전화번호로 보이는 값을 별도로 찾아 보고서 노출을 줄인다.
 def mask_value(value: str | None, pii: bool = False) -> str:
     """pii=True(스키마에 개인정보 표시)면 전부 가리고, 아니어도 이메일/전화 패턴은 가린다."""
     if value is None:

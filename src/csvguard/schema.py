@@ -35,6 +35,7 @@ class Schema:
     unique_together: list[tuple[str, ...]] = field(default_factory=list)
 
 
+# 스키마 경곗값도 데이터와 호환되는 타입으로 먼저 변환한다. 특히 날짜는 문자열 순서가 아니라 지정한 포맷으로 파싱한 날짜끼리 비교한다.
 def _bound(col_name: str, kind: str, raw, date_format: str):
     try:
         if kind == "int":
@@ -46,6 +47,7 @@ def _bound(col_name: str, kind: str, raw, date_format: str):
         raise SchemaError(f"컬럼 '{col_name}'의 min/max 값 '{raw}'을(를) {kind}로 읽을 수 없음") from e
 
 
+# 원본 JSON에서 컬럼 규칙 모델을 만든다. CSV 행을 읽기 전 이름 중복, 자료형, 범위 옵션과 복합키 컬럼 참조를 미리 검사한다.
 def parse_schema(data: dict) -> Schema:
     cols_raw = data.get("columns") if isinstance(data, dict) else None
     if not isinstance(cols_raw, list) or not cols_raw:
