@@ -150,6 +150,7 @@ class TestRules(unittest.TestCase):
         r = self.t.check("id\n\n1\n", [{"name": "id", "type": "int", "nullable": True, "unique": True}])
         self.assertEqual(r.issues, [])
 
+    # 한 CSV 레코드가 여러 물리 줄을 사용할 수 있다. 오류 번호는 가져온 레코드 순번이 아니라 원본에서 찾을 수 있어야 한다.
     def test_quoted_newline_keeps_line_numbers(self):
         r = self.t.check('a,b\n"x\ny",1\nbad,2\n', [{"name": "a", "pattern": "[xy\\n]+"}, {"name": "b"}])
         self.assertEqual(rules(r), [("CV007", 4)])
@@ -268,6 +269,7 @@ class TestCli(unittest.TestCase):
             self.assertEqual(run_cli("validate", str(c), "--schema", str(s), "--fail-on", "high")[0], 0)
             self.assertEqual(run_cli("validate", str(c), "--schema", str(s), "--fail-on", "low")[0], 1)
 
+    # 출력 상한은 표시할 상세 건수만 줄인다. 전체 집계와 정책 판단에 필요한 발견 건수는 줄이면 안 된다.
     def test_max_errors_truncates_list_but_keeps_totals(self):
         _, out, _ = run_cli("validate", *self.ARGS, "--format", "json", "--max-errors", "3")
         data = json.loads(out)
