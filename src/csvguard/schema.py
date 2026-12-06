@@ -89,6 +89,12 @@ def parse_schema(data: dict) -> Schema:
                 if not isinstance(c[key], int) or c[key] < 0:
                     raise SchemaError(f"컬럼 '{name}': {key}는 0 이상의 정수여야 합니다")
                 setattr(col, key, c[key])
+        # 타입 변환을 마친 값끼리 비교한다. 경계가 같으면 그 값만 허용하는 유효한 범위다.
+        if col.min is not None and col.max is not None and col.min > col.max:
+            raise SchemaError(f"컬럼 '{name}': min은 max보다 클 수 없습니다")
+        if (col.min_length is not None and col.max_length is not None
+                and col.min_length > col.max_length):
+            raise SchemaError(f"컬럼 '{name}': min_length는 max_length보다 클 수 없습니다")
         cols.append(col)
     together: list[tuple[str, ...]] = []
     for grp in data.get("unique_together", []):
