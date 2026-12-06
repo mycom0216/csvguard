@@ -49,6 +49,8 @@ def _csv_records(text: str):
         raise ValueError(f"CSV 형식 오류(물리 행 {reader.line_num}): {err}") from err
 
 
+# CSV의 한 레코드는 인용된 셀의 줄바꿈 때문에 여러 물리 줄에 걸칠 수 있습니다.
+# 오류의 줄 번호와 데이터의 레코드 번호가 같은 값이라고 가정하면 안 됩니다.
 def validate_file(path: str | Path, schema: Schema) -> Report:
     raw = Path(path).read_bytes()
     if not raw.strip():
